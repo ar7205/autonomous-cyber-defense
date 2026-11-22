@@ -1,0 +1,106 @@
+{
+  "model_artifact": "multiclass_model.joblib",
+  "classes": [
+    "Normal",
+    "DoS",
+    "Probe",
+    "R2L",
+    "U2R"
+  ],
+  "training_records": 125973,
+  "test_records": 22544,
+  "overall_accuracy": 0.742548,
+  "macro_avg": {
+    "precision": 0.762483,
+    "recall": 0.484754,
+    "f1_score": 0.495734
+  },
+  "weighted_avg": {
+    "precision": 0.803227,
+    "recall": 0.742548,
+    "f1_score": 0.69737
+  },
+  "per_class_metrics": {
+    "Normal": {
+      "precision": 0.639327,
+      "recall": 0.973638,
+      "f1_score": 0.771837,
+      "support": 9711
+    },
+    "DoS": {
+      "precision": 0.96143,
+      "recall": 0.775409,
+      "f1_score": 0.858458,
+      "support": 7458
+    },
+    "Probe": {
+      "precision": 0.86399,
+      "recall": 0.595622,
+      "f1_score": 0.705134,
+      "support": 2421
+    },
+    "R2L": {
+      "precision": 0.903226,
+      "recall": 0.019397,
+      "f1_score": 0.037979,
+      "support": 2887
+    },
+    "U2R": {
+      "precision": 0.444444,
+      "recall": 0.059701,
+      "f1_score": 0.105263,
+      "support": 67
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Normal",
+      "DoS",
+      "Probe",
+      "R2L",
+      "U2R"
+    ],
+    "matrix": [
+      [
+        9455,
+        67,
+        185,
+        2,
+        2
+      ],
+      [
+        1639,
+        5783,
+        36,
+        0,
+        0
+      ],
+      [
+        814,
+        165,
+        1442,
+        0,
+        0
+      ],
+      [
+        2822,
+        0,
+        6,
+        56,
+        3
+      ],
+      [
+        59,
+        0,
+        0,
+        4,
+        4
+      ]
+    ]
+  },
+  "latency": {
+    "total_inference_seconds": 0.4034,
+    "latency_per_sample_ms": 0.017896
+  },
+  "rare_classes_observation": "In NSL-KDD, rare attack classes (R2L with 995 train records, and U2R with only 52 train records) exhibit significantly lower recall (R2L: ~1.94%, U2R: ~5.97%) on the official held-out test partition. This reflects severe class imbalance in the training data combined with 17 novel zero-day attack variants in KDDTest+ that were never present in KDDTrain+."
+}

@@ -1,0 +1,128 @@
+{
+  "evaluation_summary": {
+    "test_file": "backend/data/KDDTest+.txt",
+    "total_records": 22544,
+    "normal_records": 9711,
+    "malicious_records": 12833,
+    "configured_agents": 3,
+    "consensus_rule": "Strict 2-of-3 configured-agent majority voting",
+    "disagreement_count": 472,
+    "disagreement_rate": 0.020937,
+    "consensus_latency_ms_per_sample": 3.1e-05
+  },
+  "individual_models": {
+    "model_a": {
+      "agent_name": "Agent 1 \u2014 Model A",
+      "metrics": {
+        "accuracy": 0.763928,
+        "precision": 0.967858,
+        "recall": 0.605392,
+        "f1_score": 0.744871,
+        "false_positive_rate": 0.026568,
+        "confusion_matrix": {
+          "tn": 9453,
+          "fp": 258,
+          "fn": 5064,
+          "tp": 7769,
+          "matrix_2x2": [
+            [
+              9453,
+              258
+            ],
+            [
+              5064,
+              7769
+            ]
+          ]
+        }
+      },
+      "inference_latency_ms_per_sample": 0.003625
+    },
+    "model_b": {
+      "agent_name": "Agent 2 \u2014 Model B",
+      "metrics": {
+        "accuracy": 0.770626,
+        "precision": 0.968223,
+        "recall": 0.617315,
+        "f1_score": 0.753938,
+        "false_positive_rate": 0.026774,
+        "confusion_matrix": {
+          "tn": 9451,
+          "fp": 260,
+          "fn": 4911,
+          "tp": 7922,
+          "matrix_2x2": [
+            [
+              9451,
+              260
+            ],
+            [
+              4911,
+              7922
+            ]
+          ]
+        }
+      },
+      "inference_latency_ms_per_sample": 0.003428
+    },
+    "model_c": {
+      "agent_name": "Agent 3 \u2014 Model C",
+      "metrics": {
+        "accuracy": 0.76171,
+        "precision": 0.966138,
+        "recall": 0.602509,
+        "f1_score": 0.742177,
+        "false_positive_rate": 0.027906,
+        "confusion_matrix": {
+          "tn": 9440,
+          "fp": 271,
+          "fn": 5101,
+          "tp": 7732,
+          "matrix_2x2": [
+            [
+              9440,
+              271
+            ],
+            [
+              5101,
+              7732
+            ]
+          ]
+        }
+      },
+      "inference_latency_ms_per_sample": 0.003423
+    }
+  },
+  "multi_agent_consensus": {
+    "ensemble_name": "Three-Agent Majority Voting (Threshold: >=2)",
+    "metrics": {
+      "accuracy": 0.763352,
+      "precision": 0.96734,
+      "recall": 0.604691,
+      "f1_score": 0.744186,
+      "false_positive_rate": 0.02698,
+      "confusion_matrix": {
+        "tn": 9449,
+        "fp": 262,
+        "fn": 5073,
+        "tp": 7760,
+        "matrix_2x2": [
+          [
+            9449,
+            262
+          ],
+          [
+            5073,
+            7760
+          ]
+        ]
+      }
+    },
+    "consensus_overhead_latency_ms": 3.1e-05
+  },
+  "comparative_observations": [
+    "Agent disagreement was observed in 472 / 22544 records (2.09%).",
+    "Multi-agent consensus eliminates individual classifier outliers and requires verified multi-agent agreement.",
+    "Consensus aggregation latency is negligible at 0.000031 ms per sample."
+  ]
+}

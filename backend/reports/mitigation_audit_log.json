@@ -1,0 +1,122 @@
+[
+  {
+    "event_type": "BLOCKLIST_RESET",
+    "timestamp": "2026-11-22T08:31:23.734635+00:00",
+    "cleared_entries_count": 0,
+    "reason": "Demonstration or test environment reset."
+  },
+  {
+    "event_type": "SOURCE_BLOCKED",
+    "source_id": "sim-source-malicious",
+    "status": "SUCCESSFULLY_BLOCKED",
+    "timestamp": "2026-11-22T08:31:25.616051+00:00",
+    "reason": "Threat confirmed: 3/3 configured agents voted malicious (threshold: 2). Online agents: 3.",
+    "consensus_metadata": {
+      "agent_predictions": {
+        "agent_1": {
+          "agent_id": "agent_1",
+          "name": "Agent 1 \u2014 Model A",
+          "model_key": "model_a",
+          "is_online": true,
+          "status": "ONLINE",
+          "prediction": 1,
+          "label": "Malicious",
+          "malicious_probability": 1.0,
+          "processing_time_ms": 198.3048,
+          "timestamp": "2026-11-22T08:31:24.993422+00:00"
+        },
+        "agent_2": {
+          "agent_id": "agent_2",
+          "name": "Agent 2 \u2014 Model B",
+          "model_key": "model_b",
+          "is_online": true,
+          "status": "ONLINE",
+          "prediction": 1,
+          "label": "Malicious",
+          "malicious_probability": 0.999988,
+          "processing_time_ms": 216.4232,
+          "timestamp": "2026-11-22T08:31:25.191873+00:00"
+        },
+        "agent_3": {
+          "agent_id": "agent_3",
+          "name": "Agent 3 \u2014 Model C",
+          "model_key": "model_c",
+          "is_online": true,
+          "status": "ONLINE",
+          "prediction": 1,
+          "label": "Malicious",
+          "malicious_probability": 0.999927,
+          "processing_time_ms": 207.2042,
+          "timestamp": "2026-11-22T08:31:25.408450+00:00"
+        }
+      },
+      "malicious_votes": 3,
+      "normal_votes": 0,
+      "total_configured_agents": 3,
+      "online_agents": 3,
+      "required_threshold": 2,
+      "is_threat": true,
+      "consensus_decision": "MALICIOUS",
+      "consensus_status": "CONSENSUS_REACHED",
+      "reason": "Threat confirmed: 3/3 configured agents voted malicious (threshold: 2). Online agents: 3.",
+      "consensus_latency_ms": 0.138
+    }
+  },
+  {
+    "event_type": "SOURCE_BLOCKED",
+    "source_id": "sim-source-malicious-2",
+    "status": "SUCCESSFULLY_BLOCKED",
+    "timestamp": "2026-11-22T08:31:26.748543+00:00",
+    "reason": "Threat confirmed: 2/3 configured agents voted malicious (threshold: 2). Online agents: 2.",
+    "consensus_metadata": {
+      "agent_predictions": {
+        "agent_1": {
+          "agent_id": "agent_1",
+          "name": "Agent 1 \u2014 Model A",
+          "model_key": "model_a",
+          "is_online": false,
+          "status": "OFFLINE",
+          "prediction": null,
+          "label": null,
+          "malicious_probability": null,
+          "processing_time_ms": 0.0,
+          "timestamp": "2026-11-22T08:31:26.088652+00:00"
+        },
+        "agent_2": {
+          "agent_id": "agent_2",
+          "name": "Agent 2 \u2014 Model B",
+          "model_key": "model_b",
+          "is_online": true,
+          "status": "ONLINE",
+          "prediction": 1,
+          "label": "Malicious",
+          "malicious_probability": 0.999988,
+          "processing_time_ms": 328.6995,
+          "timestamp": "2026-11-22T08:31:26.088668+00:00"
+        },
+        "agent_3": {
+          "agent_id": "agent_3",
+          "name": "Agent 3 \u2014 Model C",
+          "model_key": "model_c",
+          "is_online": true,
+          "status": "ONLINE",
+          "prediction": 1,
+          "label": "Malicious",
+          "malicious_probability": 0.999927,
+          "processing_time_ms": 330.6868,
+          "timestamp": "2026-11-22T08:31:26.417500+00:00"
+        }
+      },
+      "malicious_votes": 2,
+      "normal_votes": 0,
+      "total_configured_agents": 3,
+      "online_agents": 2,
+      "required_threshold": 2,
+      "is_threat": true,
+      "consensus_decision": "MALICIOUS",
+      "consensus_status": "CONSENSUS_REACHED",
+      "reason": "Threat confirmed: 2/3 configured agents voted malicious (threshold: 2). Online agents: 2.",
+      "consensus_latency_ms": 0.0622
+    }
+  }
+]
