@@ -12,13 +12,16 @@ An AI-powered cybersecurity simulation platform that evaluates network traffic u
 
 ---
 
-## Dashboard Preview
+### Dashboard Preview
 
-<!-- Screenshots can be added to docs/screenshots/ and linked here -->
-> *Dashboard preview images can be captured from the local React interface (`http://127.0.0.1:5173`) and placed in `docs/screenshots/`:*
-> - **Overview Dashboard:** `docs/screenshots/overview.png` — Real-time detection metrics, threat status, and recent verdicts.
-> - **Traffic Analysis:** `docs/screenshots/traffic_analysis.png` — Sample inspection, raw feature view, and source simulation.
-> - **Security Agents:** `docs/screenshots/security_agents.png` — Agent availability toggles and interactive consensus voting topology.
+#### Traffic Analysis
+![Traffic Analysis and Threat Detection](docs/screenshots/traffic-analysis.png)
+
+#### Multi-Agent Consensus
+![Security Agents and Consensus Voting](docs/screenshots/security-agents.png)
+
+#### Automated Attack Replay
+![Automated Traffic Replay](docs/screenshots/attack-replay.png)
 
 ---
 
