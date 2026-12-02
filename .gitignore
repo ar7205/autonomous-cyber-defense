@@ -92,6 +92,7 @@ desktop.ini
 # Documents containing personal identifiable information (PII)
 docs/*.docx
 
-# Raw NSL-KDD datasets (download instructions provided in README)
+# Raw NSL-KDD training dataset (KDDTest+.txt is tracked for API sample lookup/replay)
 backend/data/*.txt
+!backend/data/KDDTest+.txt
 data/*.txt

@@ -7,6 +7,7 @@ Exposes Phase 1 (ML Threat Detection Engine) and Phase 2 (Multi-Agent Consensus
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -32,11 +33,28 @@ from backend.src.physical_security import (
 from backend.src.replay import ReplayController
 from backend.src.simulation import SimulationController
 
-# Default project paths
+# Default project paths (configurable via environment variables for cloud deployment)
 DEFAULT_MODELS_DIR = Path("backend/models")
-DEFAULT_TEST_DATA_PATH = Path("backend/data/KDDTest+.txt")
+DEFAULT_TEST_DATA_PATH = Path(os.getenv("TEST_DATA_PATH", "backend/data/KDDTest+.txt"))
 DEFAULT_REPORTS_DIR = Path("backend/reports")
 DEFAULT_AUDIT_LOG_PATH = DEFAULT_REPORTS_DIR / "mitigation_audit_log.json"
+DEFAULT_RUNTIME_DB_PATH = Path(os.getenv("DB_PATH", str(DEFAULT_DB_PATH)))
+
+
+def get_allowed_cors_origins() -> List[str]:
+    """Build CORS allowlist from local dev origins plus optional CORS_ORIGINS env var."""
+    origins = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+    raw_env = os.getenv("CORS_ORIGINS", "")
+    for item in raw_env.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
 
 # Curated indices from KDDTest+.txt covering unanimous & split-vote scenarios
 CURATED_MALICIOUS_INDICES = [0, 1, 3, 564, 761, 985, 12, 13, 1228, 1295]
@@ -287,7 +305,7 @@ def create_app(
     reports_dir: Path = DEFAULT_REPORTS_DIR,
     audit_log_path: Optional[Path] = DEFAULT_AUDIT_LOG_PATH,
     persist_audit: bool = True,
-    db_path: Path = DEFAULT_DB_PATH,
+    db_path: Path = DEFAULT_RUNTIME_DB_PATH,
 ) -> FastAPI:
     """Create and configure the FastAPI application with shared in-memory state."""
 
@@ -324,15 +342,10 @@ def create_app(
 
     app.include_router(create_physical_security_router(physical_monitor))
 
-    # Configure CORS for local React/Vite development
+    # Configure CORS for local development and configured production frontend origin(s)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-        ],
+        allow_origins=get_allowed_cors_origins(),
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
         allow_headers=["*"],
@@ -998,8 +1011,8 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "backend.src.api:app",
-        host="127.0.0.1",
-        port=8000,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8000")),
         reload=False,
         workers=1,
     )

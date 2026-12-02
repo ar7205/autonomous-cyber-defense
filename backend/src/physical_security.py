@@ -23,7 +23,7 @@ try:
     import numpy as np
 
     OPENCV_AVAILABLE = True
-except ImportError:
+except (ImportError, OSError):
     cv2 = None  # type: ignore[assignment]
     np = None  # type: ignore[assignment]
     OPENCV_AVAILABLE = False
@@ -365,8 +365,9 @@ class PhysicalSecurityMonitor:
         tried_indices = ", ".join(str(i) for i in candidate_indices)
         raise RuntimeError(
             f"No accessible webcam found after checking camera indices [{tried_indices}] "
-            f"with OpenCV backends [{tried_backends}]. Verify a webcam is connected, "
-            "close other apps using the camera, and confirm Windows Camera privacy permissions allow desktop apps."
+            f"with OpenCV backends [{tried_backends}]. If the backend is hosted in the cloud "
+            "(e.g., Render), it cannot access your local laptop webcam; run the backend locally "
+            "for live camera monitoring, or verify webcam permissions and availability."
         )
 
     def start(self) -> Dict[str, Any]:
