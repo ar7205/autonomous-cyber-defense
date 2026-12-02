@@ -4,278 +4,291 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![Scikit--Learn](https://img.shields.io/badge/scikit--learn-1.6%2B-F7931E.svg)](https://scikit-learn.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6%2B-F7931E.svg)](https://scikit-learn.org/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB.svg)](https://react.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)](https://www.sqlite.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-Optional-5C3EE8.svg)](https://opencv.org/)
 
-An AI-powered cybersecurity simulation platform that evaluates network traffic using three independently trained Random Forest agents, a strict 2-of-3 majority voting consensus engine, in-memory virtual mitigation, and an interactive React monitoring dashboard. Built as an academic research and demonstration simulation, the system processes benchmark traffic from the NSL-KDD dataset within a single application process to explore fault-tolerant multi-agent threat detection.
+Autonomous Cyber Defense is an academic cybersecurity simulation platform combining three independently trained Random Forest agents, strict 2-of-3 majority-voting consensus, five-class attack-family classification, virtual mitigation, automated traffic replay, and an interactive React dashboard. It also includes an optional, experimental OpenCV physical-security module for local webcam restricted-zone motion monitoring.
+
+Network-threat detection operates on prerecorded benchmark records from the NSL-KDD dataset with simulated in-memory mitigation. All three AI agents execute within a single Python process and communicate through in-process application logic rather than across physically distributed machines.
 
 ---
 
-### Dashboard Preview
+## Dashboard Preview
 
-#### Traffic Analysis
-![Traffic Analysis and Threat Detection](docs/screenshots/traffic-analysis.png)
+### Traffic Analysis
+![Traffic Analysis](docs/screenshots/traffic-analysis.png)
 
-#### Multi-Agent Consensus
-![Security Agents and Consensus Voting](docs/screenshots/security-agents.png)
+### Multi-Agent Network Visualization
+![Network Traffic Visualization](docs/screenshots/security-agents.png)
 
-#### Automated Attack Replay
-![Automated Traffic Replay](docs/screenshots/attack-replay.png)
+### Automated Attack Replay
+![Attack Replay](docs/screenshots/attack-replay.png)
 
 ---
 
 ## Project Highlights
 
-- **Three Independent Agents:** Heterogeneous Random Forest classifiers trained with varied tree depths and bootstrap subsets.
-- **Strict 2-of-3 Consensus:** Requires majority agreement to confirm threats, preventing single-agent false alarms from triggering defensive actions.
-- **Five-Class Attack Classification:** Dedicated multiclass Random Forest identifies attack families (Normal, DoS, Probe, R2L, U2R).
-- **Virtual Source Mitigation:** In-memory blocklist drops recurring traffic from blocked synthetic sources before inference.
-- **Prerecorded Traffic Replay:** Background worker streams batches of 5–50 NSL-KDD records with configurable intervals.
-- **Adversarial Challenge Mode:** Dry-run fault-injection testing consensus stability under single- or multi-agent vote corruption.
-- **Persistent Incident History:** SQLite repository with Write-Ahead Logging (WAL) for querying, filtering, and exporting incident records.
-- **Interactive Monitoring Dashboard:** Modern React interface featuring dark and light themes, logical topology views, and confusion matrix exploration.
+- Three independently trained Random Forest agents for binary network-threat classification
+- Strict 2-of-3 majority voting with agent disagreement tracking
+- Separate five-class attack-family classification: Normal, DoS, Probe, R2L, and U2R
+- In-memory virtual source blocking and mitigation audit trail
+- Automated prerecorded traffic replay with configurable batch sizes and intervals
+- Agent online/offline controls and fail-safe handling when fewer than two agents are available
+- Challenge Mode dry-run testing with one-agent and two-agent fault injection
+- Persistent SQLite incident history with inspection drawer and CSV export
+- Interactive analytics, model performance comparison, and confusion matrices
+- Four-stage Network Traffic Visualization tracing each analyzed record
+- Optional OpenCV Physical Security Monitoring with configurable restricted-zone detection
 
 ---
 
-## How It Works
+## How the Network Detection System Works
 
-The detection pipeline processes each network traffic record through five sequential stages:
+Each prerecorded network traffic record moves through five sequential stages:
 
-```
-[Traffic Sample] ──> [1. Blocklist Check] ──> [2. Preprocessing] ──> [3. Agent Inference] ──> [4. Consensus Voting] ──> [5. Mitigation & Logging]
-```
-
-1. **Traffic Selection:** A prerecorded 41-feature NSL-KDD record is selected manually or streamed by the automated replay engine with an attached synthetic source identifier.
-2. **Pre-Mitigation Check & Preprocessing:** The system checks whether the synthetic source identifier is already present in the in-memory blocklist. If already blocked, the traffic is dropped immediately. If permitted, the 41 network features are transformed using the saved `ColumnTransformer` preprocessor.
-3. **Independent Agent Classification:** All available (online) Random Forest agents independently classify the preprocessed feature vector as normal (`0`) or malicious (`1`) and estimate malicious class probabilities.
-4. **Consensus Evaluation:** The consensus engine aggregates agent predictions using a strict 2-of-3 malicious-vote threshold. If fewer than two agents are online, the system safely falls back to a non-blocking `FAIL_SAFE` mode.
-5. **Mitigation Decision & Incident Logging:** If consensus confirms a threat (>= 2 malicious votes), the source identifier is added to the virtual blocklist. A separate multiclass model predicts the specific attack family (Normal, DoS, Probe, R2L, or U2R). The complete event—including individual votes, probabilities, consensus verdict, and latency—is committed to the SQLite database.
-
-> **Note on Multiclass Classification:** The 5-class attack-family model runs alongside the pipeline to provide contextual incident classification. It does not cast a vote in the binary threat consensus.
+1. **Traffic Selection:** A 41-feature NSL-KDD test record is selected manually in Traffic Analysis or dispatched by the automated Attack Replay worker with a synthetic source identifier.
+2. **Blocklist Check & Preprocessing:** The pre-mitigation filter checks whether the synthetic source is already virtually blocked. Previously blocked sources are dropped immediately before model inference. Eligible records are transformed using the saved `ColumnTransformer` preprocessing pipeline.
+3. **Independent Agent Inference:** Each online Random Forest agent (`model_a.joblib`, `model_b.joblib`, `model_c.joblib`) independently predicts Normal (`0`) or Malicious (`1`) along with its estimated malicious probability.
+4. **Consensus Voting:** The consensus engine applies a strict 2-of-3 malicious-vote threshold. If fewer than two agents are online, the engine enters fail-safe mode (`INSUFFICIENT_AGENTS` / `FAIL_SAFE`) and pauses automatic virtual blocking.
+5. **Simulated Response & Incident Logging:** When consensus confirms a threat, the synthetic source is added to the in-memory virtual blocklist. A separate five-class Random Forest model (`multiclass_model.joblib`) predicts the attack family (Normal, DoS, Probe, R2L, or U2R) without casting an additional vote in binary consensus. Completed evaluations are saved to the local SQLite database.
 
 ---
 
-## Architecture Overview
+## System Architecture
 
-All agents and services execute within a **single Python process** and communicate via in-process application logic rather than a distributed network protocol.
+The application contains two independent pipelines served by the local FastAPI backend and monitored through the React dashboard. The two pipelines do not share ML predictions, consensus votes, or mitigation decisions.
+
+### Network Security Pipeline
 
 ```text
-                     +---------------------------------------+
-                     |         NSL-KDD Traffic Record        |
-                     |         + Synthetic Source ID         |
-                     +-------------------+-------------------+
-                                         |
-                                         v
-                         +-------------------------------+
-                         |    Pre-Mitigation Filter      |
-                         | (In-Memory Virtual Blocklist) |
-                         +---------------+---------------+
-                                         |
-                       [Not Blocked]     |     [Already Blocked]
-                             +-----------+-----------+
-                             |                       |
-                             v                       v
-               +---------------------------+    +------------------+
-               |   Feature Preprocessor    |    |  Traffic Dropped |
-               | (Fitted ColumnTransformer)|    +------------------+
-               +-------------+-------------+
-                             |
-             +---------------+---------------+
-             |               |               |
-             v               v               v
-     +---------------+---------------+---------------+
-     |    Agent 1    |    Agent 2    |    Agent 3    |
-     |   (Model A)   |   (Model B)   |   (Model C)   |
-     +-------+-------+-------+-------+-------+-------+
-             |               |               |
-             +---------------+---------------+
-                             |
-                             v
-               +---------------------------+
-               |     Consensus Engine      |
-               | (Strict 2-of-3 Threshold) |
-               +-------------+-------------+
-                             |
-            [Threat >= 2]    |    [Normal / Fail-Safe]
-                    +--------+--------+
-                    |                 |
-                    v                 v
-     +--------------------------+  +--------------------------+
-     | Virtual Mitigation Engine|  |    Traffic Permitted     |
-     | (Update Blocklist & Log) |  +--------------------------+
-     +--------------------------+
-                    |
-                    v
-     +--------------------------+
-     | Multiclass Classifier    |
-     | (Attack Family: DoS,     |
-     |  Probe, R2L, U2R)        |
-     +--------------------------+
-                    |
-                    v
-     +--------------------------+
-     | SQLite Incident Database |
-     | (WAL Mode, Thread-Safe)  |
-     +--------------------------+
+NSL-KDD Traffic Record (+ Synthetic Source ID)
+        |
+        v
+Pre-Mitigation Virtual Blocklist Check
+   |-- [Already Blocked] --> Traffic Dropped (Inference Skipped)
+   |-- [Not Blocked]
+        v
+Saved Preprocessing Pipeline (ColumnTransformer)
+        |
+        +-------------------+-------------------+
+        v                   v                   v
+  Agent 1 (Model A)   Agent 2 (Model B)   Agent 3 (Model C)
+        |                   |                   |
+        +-------------------+-------------------+
+                            v
+          Consensus Engine (Strict 2-of-3 Voting)
+          |-- [Threat >= 2] --> Virtual Mitigation (Blocklist & Log)
+          |-- [Normal / Fail-Safe] --> Traffic Permitted
+                            |
+                            v
+     Separate Attack-Family Classifier (5-Class Random Forest)
+                            |
+                            v
+           SQLite Incident History (WAL Mode)
 ```
 
-An architecture diagram is also stored at [`docs/architecture_diagram.png`](docs/architecture_diagram.png).
+### Physical Security Pipeline (Optional / Experimental)
+
+```text
+Local Laptop Webcam (Explicit User Activation)
+        |
+        v
+OpenCV Frame Processing (Grayscale, Blur, Background Model, Contours)
+        |
+        v
+Motion & Restricted-Zone Overlap Detection (Multi-Frame Confirmation + Cooldown)
+        |
+        v
+In-Memory Physical Security Alerts & Live MJPEG Preview
+```
+
+An architectural overview diagram is also available at [`docs/architecture_diagram.png`](docs/architecture_diagram.png).
 
 ---
 
-## Detailed Features
+## Network Traffic Visualization
 
-### Multi-Agent Detection
-- **Diverse Classifiers:** Three Scikit-Learn Random Forest models (`model_a.joblib`, `model_b.joblib`, `model_c.joblib`) trained on stratified subsets of NSL-KDD training data with varying hyperparameters (max depth: 12, 16, 20; estimators: 60, 80, 100).
-- **Independent Predictions:** Each agent outputs a binary prediction, confidence probability, and execution latency without cross-model dependency.
+The **Security Agents** page includes a four-stage **Network Traffic Visualization**:
 
-### Consensus-Based Decision Making
-- **Strict 2-of-3 Quorum:** Requires at least two malicious classifications among configured agents before initiating defensive action.
-- **Disagreement Handling:** Resolves split votes (2–1) and tracks disagreement frequency across traffic streams.
-- **Agent Availability Controls:** Individual agents can be toggled offline to simulate node failure or maintenance.
-- **Fail-Safe Quorum:** When fewer than two agents are online, consensus cannot be reliably established; the engine defaults to `FAIL_SAFE` (traffic permitted) to avoid unwarranted disruptions.
+**Traffic Record → Three AI Agents → Consensus → Virtual Response**
 
-### Attack-Family Classification
-- **Dedicated 5-Class Model:** `multiclass_model.joblib` maps traffic into five standard NSL-KDD categories:
-  - **Normal:** Benign network traffic.
-  - **DoS:** Denial of Service (e.g., `smurf`, `neptune`, `back`).
-  - **Probe:** Surveillance and port scanning (e.g., `satan`, `ipsweep`, `portsweep`).
-  - **R2L:** Unauthorized remote-to-local access (e.g., `warezclient`, `guess_passwd`).
-  - **U2R:** Unauthorized user-to-root privilege escalation (e.g., `buffer_overflow`, `rootkit`).
+- **Traffic Record:** Displays the analyzed `sample_id`, synthetic `source_id`, protocol/service metadata, and predicted attack family.
+- **Three AI Agents:** Each agent node reflects its real prediction (`Threat` or `Normal` with estimated probability) or explicit `Offline` state.
+- **Consensus:** Displays the actual malicious and normal vote counts, active agent count, and consensus verdict.
+- **Virtual Response:** Displays the resulting simulated action (`Permitted`, `Source virtually blocked`, `Already blocked`, or `Fail-safe · Permitted`).
+- **Previously Blocked Sources:** When a source is intercepted by the virtual blocklist, the visualization marks inference and voting as skipped rather than fabricating agent predictions.
+- **Scope:** The visualization traces the most recently analyzed event within the single-process simulation rather than live packet streaming between distributed hosts.
 
-### Virtual Mitigation
-- **In-Memory Blocklist:** Thread-safe set storing blocked synthetic source identifiers with blocking timestamps and consensus rationales.
-- **Early Dropping:** Previously blocked sources are short-circuited at the pre-mitigation filter stage, bypassing model inference.
-- **Management Controls:** Blocked sources can be inspected, individually unblocked, or globally reset through the API and dashboard.
+---
 
-### Automated Traffic Replay
-- **Controlled Ingestion:** Streams batches of 5 to 50 records from the held-out test dataset in a dedicated background worker thread.
-- **Configurable Cadence:** Adjustable replay pacing between 0.02 and 2.0 seconds per event.
-- **Traffic Filters:** Replay streams can be constrained to `mixed`, `normal`, or `malicious` records.
+## Experimental Physical Security Monitoring
 
-### Challenge Mode (Fault Injection)
-A dedicated evaluation tool to observe how the consensus engine responds to agent failure or adversarial corruption without altering live state:
-- **Normal Operation (`none`):** Unperturbed baseline evaluation.
-- **One Faulty Agent (`one_fault`):** Simulates an inverted decision on Agent 2; consensus maintains the correct system-level verdict when remaining agents agree.
-- **Two Faulty Agents (`two_faults`):** Simulates inverted decisions on Agents 2 and 3 to demonstrate quorum breakdown under correlated compromise.
+The dashboard includes an optional **Physical Security** view backed by `backend/src/physical_security.py` and `/api/physical/*` endpoints. It is disabled by default and operates independently from NSL-KDD network threat detection.
 
-> **Dry-Run Isolation:** Challenge Mode does not write to the SQLite incident database or add entries to the active blocklist.
+### Implemented Capabilities
 
-### Incident History and Analytics
-- **ACID Incident Persistence:** Evaluated records are stored in SQLite using short-lived connections and WAL mode.
-- **Inspection Drawer:** Detailed record inspection displaying the 41 original network attributes alongside agent votes.
-- **Performance Analytics:** In-browser accuracy comparisons, confusion matrix breakdown, and CSV report export.
+- Local laptop webcam monitoring using OpenCV (Windows `CAP_DSHOW`, `CAP_MSMF`, and default backend fallback across camera indices `0, 1, 2`)
+- Motion detection and configurable restricted-zone intrusion monitoring
+- Interactive restricted-zone rectangle overlay using normalized `[0.0, 1.0]` coordinates (drag to reposition, quick position presets, width/height sliders, and zone enable/disable toggle)
+- Start Monitoring and Stop Camera controls with clean hardware release on stop or server shutdown
+- Live in-memory MJPEG camera preview with status-colored zone overlay
+- Timestamped in-memory physical-security alerts (`Restricted Zone Breach Detected`, alert type `Restricted Zone Intrusion`) and recent event list
+
+### OpenCV Processing Approach
+
+1. Frames are converted to grayscale and smoothed with a Gaussian blur (`21×21`).
+2. A rolling weighted background model (`cv2.accumulateWeighted`) and frame differencing (`cv2.absdiff`) isolate movement while tolerating gradual lighting changes.
+3. Binary thresholding, morphological opening/dilation, and contour-area filtering remove minor pixel noise.
+4. Significant motion bounding boxes are checked for pixel overlap against the configured restricted region.
+5. Alerts require sustained overlap across consecutive frames (`3` frames), enforce a cooldown (`5s`) to prevent duplicate per-frame alerts, and clear automatically after stabilization (`6` calm frames) while keeping the event in recent history.
+
+### Privacy & Operational Clarifications
+
+- Webcam access is explicitly user-controlled and never starts automatically when the backend boots.
+- Camera frames are processed locally in memory; video and images are not recorded or uploaded.
+- The module detects movement only—it does not perform facial recognition, identify people, or prove that an unauthorized person is present.
+- Physical-security alerts are stored in memory and kept completely separate from SQLite NSL-KDD network incidents.
+- Live camera monitoring requires the FastAPI backend to run locally with access to a webcam; cloud-hosted backends generally cannot access a user's laptop camera.
 
 ---
 
 ## Machine Learning Evaluation
 
-All models were evaluated strictly on the official held-out **NSL-KDD `KDDTest+`** split (22,544 records: 9,711 Normal, 12,833 Malicious) using the saved preprocessing pipeline (`preprocessor.joblib`) without data leakage.
+All binary classifiers and the 2-of-3 consensus ensemble were evaluated strictly on the official held-out **NSL-KDD `KDDTest+`** partition using the saved preprocessing pipeline (`preprocessor.joblib`) fitted on `KDDTrain+` only.
 
-### Performance Summary
+- **Evaluation Dataset:** NSL-KDD `KDDTest+`
+- **Total Records:** 22,544 (9,711 Normal, 12,833 Malicious)
+- **Agent Disagreement Rate:** 2.09% (472 of 22,544 records had a split 2–1 vote)
+
+### Performance Comparison
 
 | Model | Accuracy | Precision | Recall | F1-Score | FPR |
-|:---|---:|---:|---:|---:|---:|
+|---|---:|---:|---:|---:|---:|
 | Agent A | 76.39% | 96.79% | 60.54% | 74.49% | 2.66% |
 | Agent B | 77.06% | 96.82% | 61.73% | 75.39% | 2.68% |
 | Agent C | 76.17% | 96.61% | 60.25% | 74.22% | 2.79% |
-| **3-Agent Consensus** | **76.34%** | **96.73%** | **60.47%** | **74.42%** | **2.70%** |
+| **Consensus** | **76.34%** | **96.73%** | **60.47%** | **74.42%** | **2.70%** |
 
-### Confusion Matrix (3-Agent Consensus)
+### Consensus Confusion Matrix (2-of-3 Majority Voting)
 
 | | Predicted Normal | Predicted Threat | Total |
-|:---|---:|---:|---:|
+|---|---:|---:|---:|
 | **Actual Normal** | 9,449 (TN) | 262 (FP) | 9,711 |
 | **Actual Threat** | 5,073 (FN) | 7,760 (TP) | 12,833 |
 
-- **Agent Disagreement Rate:** 2.09% (472 of 22,544 test samples resulted in a split 2–1 vote).
-- **Consensus Latency:** ~0.00003 ms per sample.
+### Key Benchmark Findings
 
-### Key Observations
-1. **Low False Alarm Rate:** With a false-positive rate of 2.70% and precision of 96.73%, the consensus mechanism strongly limits false alarms—a crucial requirement in automated defensive environments.
-2. **Zero-Day Attack Distribution:** The official `KDDTest+` benchmark intentionally introduces 17 novel attack types absent from the training partition (`KDDTrain+`). This explains the ~60.5% recall on held-out test data, reflecting the known difficulty of generalizing to unseen attack classes in this benchmark.
-3. **Role of Consensus:** The 3-agent ensemble is designed for **fault tolerance and Byzantine stability** (ensuring no single malfunctioning or compromised agent can unilaterally drop benign traffic) rather than artificial accuracy gains over individual models.
+- **Strongest Individual Classifier:** Model B achieved the highest individual accuracy (77.06%) and F1-score (75.39%) on `KDDTest+`. Majority voting does not outperform the strongest standalone classifier on this benchmark; its value is preventing a single agent's misclassification or outage from unilaterally determining the final mitigation decision.
+- **High Precision & Limited Recall:** Precision remains high (96.73%, FPR 2.70%), while recall is ~60.5% because `KDDTest+` includes 17 novel attack types absent from `KDDTrain+`.
+- **Latency Note:** Vectorized consensus vote aggregation itself adds negligible overhead (~0.00003 ms per sample in batch evaluation), which is separate from total Random Forest inference time and per-request FastAPI/HTTP latency.
 
 ---
 
-## Getting Started
+## Testing and Verification
+
+### Automated Verification
+
+- **Backend Tests (`python -m pytest backend/tests -q`):** 76 passed, 0 failed (covering dataset loading, preprocessing, model inference, consensus voting, fail-safe handling, virtual mitigation, traffic replay, SQLite persistence, Challenge Mode, and physical-security zone logic/API).
+- **Frontend Production Build (`npm --prefix frontend run build`):** Built cleanly with Vite (`2008` modules transformed, zero errors).
+- **ML Evaluation Verification:** Independently reproduced across all 22,544 held-out `KDDTest+` records with zero discrepancies against saved evaluation reports.
+
+### Local Hardware Demonstration
+
+- **OpenCV Physical Security:** Local laptop webcam access, live preview, restricted-zone breach detection, and camera start/stop controls were demonstrated locally on Windows separately from automated pytest runs.
+
+---
+
+## Installation and Usage
 
 ### Prerequisites
-- **Python:** Version 3.10 or higher
-- **Node.js:** Version 18 or higher (with npm)
-- **Git**
+
+- Python 3.10+
+- Node.js 18+ and npm
+- Git
+- *(Optional)* A local webcam for the experimental Physical Security module (not required for any network-security features)
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/ar7205/autonomous-cyber-defense.git
 cd autonomous-cyber-defense
 ```
 
 ### 2. Dataset Setup
+
 Download the NSL-KDD dataset from the [University of New Brunswick CIC](https://www.unb.ca/cic/datasets/nsl.html) and place the text files in `backend/data/`:
+
 - `backend/data/KDDTrain+.txt`
 - `backend/data/KDDTest+.txt`
 
-*(Raw dataset files are excluded from Git repository tracking via `.gitignore`).*
+*(Raw `.txt` dataset files are excluded from Git tracking via `.gitignore`.)*
 
-### 3. Backend Setup
-```bash
-# Create and activate virtual environment
+### 3. Backend Setup (Windows PowerShell)
+
+```powershell
 python -m venv .venv
-# On Windows (PowerShell):
 .venv\Scripts\activate
-# On Linux/macOS:
-source .venv/bin/activate
-
-# Install Python dependencies
 pip install -r backend/requirements.txt
+```
 
-# Run backend unit and integration tests
+`backend/requirements.txt` includes `opencv-python` alongside FastAPI, scikit-learn, pandas, numpy, and pytest. If you only want to run the network-security features without a webcam, the backend still starts normally even if no camera is available.
+
+Run backend tests:
+
+```powershell
 python -m pytest backend/tests -q
 ```
 
-### 4. Start the Backend API
-Run Uvicorn with a single worker to preserve in-memory simulation state:
-```bash
+Start the FastAPI server with a single worker to preserve in-memory simulation state:
+
+```powershell
 python -m uvicorn backend.src.api:app --host 127.0.0.1 --port 8000 --workers 1
 ```
-- Interactive Swagger Documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- Health Endpoint: [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
 
-### 5. Frontend Setup
-In a separate terminal window:
-```bash
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- Health Check: `http://127.0.0.1:8000/api/health`
+
+### 4. Frontend Setup
+
+In a second terminal:
+
+```powershell
 cd frontend
-
-# Set up local environment variables
-cp .env.example .env
-
-# Install Node dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in your browser to view the dashboard.
 
----
+*(Optional: copy `frontend/.env.example` to `frontend/.env` if you need to customize `VITE_API_BASE_URL`; by default it targets `http://127.0.0.1:8000`.)*
 
-## Running Verification
+Open `http://127.0.0.1:5173` in your browser.
 
-To independently reproduce the evaluation metrics reported in this document:
-```bash
-# Evaluate individual Random Forest models on KDDTest+
+### 5. Reproduce ML Evaluation (Optional)
+
+```powershell
 python -m backend.src.evaluate
-
-# Evaluate 3-agent consensus on KDDTest+
 python -m backend.src.ensemble_eval
 ```
 
 ---
 
-## Project Limitations
+## Additional Screenshots
 
-- **Simulation Boundary:** Operates strictly as an application-level simulation. It evaluates network packet feature vectors using synthetic source identifiers and does not interact with physical network interfaces or host-level firewalls (`iptables`, `nftables`, Windows Filtering Platform).
-- **Prerecorded Data:** Relies on static benchmark records rather than real-time network packet capture (PCAP) or live traffic telemetry.
-- **In-Process Execution:** Security agents run in a single Python process; communication is handled via direct function calls rather than distributed message brokers.
+- [Fail-Safe Consensus Mode (Fewer Than 2 Agents Online)](docs/screenshots/fail-safe.png)
+- [SQLite Incident History & CSV Export](docs/screenshots/incident-history.png)
+- [Challenge Mode — Consensus Fault Injection](docs/screenshots/challenge-mode.png)
+- [Analytics — Model Performance Comparison](docs/screenshots/analytics-performance.png)
+- [Analytics — Attack Families, Timeline & Agent Resilience](docs/screenshots/analytics-threats.png)
+
+---
+
+## Limitations
+
+- **Benchmark Age:** NSL-KDD is a classic academic intrusion-detection benchmark and does not represent modern encrypted enterprise network traffic.
+- **Prerecorded Traffic:** Network records are loaded from static NSL-KDD files rather than live packet capture (PCAP).
+- **Single-Process Execution:** All three AI agents run inside one Python process via in-process calls rather than across distributed network nodes.
+- **Simulated Mitigation:** Virtual source blocking operates strictly in memory using synthetic source identifiers and does not modify OS firewall rules (`iptables`, Windows Filtering Platform, etc.).
+- **Multi-Agent Failure Sensitivity:** Strict 2-of-3 majority voting tolerates one faulty or offline agent, but consensus can still produce an incorrect verdict when two agents fail simultaneously.
+- **Limited Recall on Novel Attacks:** Test recall on `KDDTest+` is ~60.5% due to unseen attack types absent from training data.
+- **Experimental OpenCV Module:** Physical security monitoring uses basic motion/contour analysis and can trigger false alerts from sudden lighting changes, shadows, or camera movement. It is optional and intended solely for local academic demonstration.
