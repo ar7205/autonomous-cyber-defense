@@ -60,7 +60,7 @@ export const NAV_ITEMS = [
   {
     id: 'physical',
     label: 'Physical Security',
-    subtitle: 'Optional local OpenCV restricted-zone monitoring',
+    subtitle: 'Local OpenCV restricted-zone monitoring',
     icon: Camera,
   },
 ];

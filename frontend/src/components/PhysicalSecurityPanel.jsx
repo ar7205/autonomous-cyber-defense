@@ -275,9 +275,6 @@ export default function PhysicalSecurityPanel() {
           <h2 className="text-lg font-semibold text-[#F1F5F9] tracking-tight flex items-center gap-2.5">
             <Camera className="w-5 h-5 text-[#4F8CFF]" />
             <span>Physical Security Monitoring</span>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#151C2B] text-[#94A3B8] border border-white/[0.08]">
-              Experimental · Optional
-            </span>
           </h2>
           <p className="text-sm text-[#94A3B8] mt-1">
             Monitors movement within a selected camera region using local OpenCV processing.

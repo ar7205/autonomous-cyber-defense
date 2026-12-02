@@ -1123,7 +1123,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* VIEW 8: OPTIONAL PHYSICAL SECURITY MONITORING */}
+              {/* VIEW 8: PHYSICAL SECURITY MONITORING */}
               {activeSection === 'physical' && (
                 <div className="space-y-6">
                   <PhysicalSecurityPanel />

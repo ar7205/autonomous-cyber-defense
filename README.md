@@ -7,9 +7,9 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6%2B-F7931E.svg)](https://scikit-learn.org/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB.svg)](https://react.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)](https://www.sqlite.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-Optional-5C3EE8.svg)](https://opencv.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8.svg)](https://opencv.org/)
 
-Autonomous Cyber Defense is an academic cybersecurity simulation platform combining three independently trained Random Forest agents, strict 2-of-3 majority-voting consensus, five-class attack-family classification, virtual mitigation, automated traffic replay, and an interactive React dashboard. It also includes an optional, experimental OpenCV physical-security module for local webcam restricted-zone motion monitoring.
+Autonomous Cyber Defense is an academic cybersecurity simulation platform combining three independently trained Random Forest agents, strict 2-of-3 majority-voting consensus, five-class attack-family classification, virtual mitigation, automated traffic replay, and an interactive React dashboard. It also integrates OpenCV-based physical security monitoring for local webcam motion and restricted-zone intrusion detection.
 
 Network-threat detection operates on prerecorded benchmark records from the NSL-KDD dataset with simulated in-memory mitigation. All three AI agents execute within a single Python process and communicate through in-process application logic rather than across physically distributed machines.
 
@@ -40,7 +40,7 @@ Network-threat detection operates on prerecorded benchmark records from the NSL-
 - Persistent SQLite incident history with inspection drawer and CSV export
 - Interactive analytics, model performance comparison, and confusion matrices
 - Four-stage Network Traffic Visualization tracing each analyzed record
-- Optional OpenCV Physical Security Monitoring with configurable restricted-zone detection
+- OpenCV Physical Security Monitoring with configurable restricted-zone detection
 
 ---
 
@@ -89,7 +89,7 @@ Saved Preprocessing Pipeline (ColumnTransformer)
            SQLite Incident History (WAL Mode)
 ```
 
-### Physical Security Pipeline (Optional / Experimental)
+### Physical Security Pipeline
 
 ```text
 Local Laptop Webcam (Explicit User Activation)
@@ -123,9 +123,9 @@ The **Security Agents** page includes a four-stage **Network Traffic Visualizati
 
 ---
 
-## Experimental Physical Security Monitoring
+## OpenCV Physical Security Monitoring
 
-The dashboard includes an optional **Physical Security** view backed by `backend/src/physical_security.py` and `/api/physical/*` endpoints. It is disabled by default and operates independently from NSL-KDD network threat detection.
+The dashboard includes a **Physical Security** view backed by `backend/src/physical_security.py` and `/api/physical/*` endpoints. Camera monitoring is manually activated and operates independently from NSL-KDD network threat detection.
 
 ### Implemented Capabilities
 
@@ -207,7 +207,7 @@ All binary classifiers and the 2-of-3 consensus ensemble were evaluated strictly
 - Python 3.10+
 - Node.js 18+ and npm
 - Git
-- *(Optional)* A local webcam for the experimental Physical Security module (not required for any network-security features)
+- A local webcam for Physical Security Monitoring (camera hardware is not required for the network-security features)
 
 ### 1. Clone the Repository
 
@@ -291,4 +291,4 @@ python -m backend.src.ensemble_eval
 - **Simulated Mitigation:** Virtual source blocking operates strictly in memory using synthetic source identifiers and does not modify OS firewall rules (`iptables`, Windows Filtering Platform, etc.).
 - **Multi-Agent Failure Sensitivity:** Strict 2-of-3 majority voting tolerates one faulty or offline agent, but consensus can still produce an incorrect verdict when two agents fail simultaneously.
 - **Limited Recall on Novel Attacks:** Test recall on `KDDTest+` is ~60.5% due to unseen attack types absent from training data.
-- **Experimental OpenCV Module:** Physical security monitoring uses basic motion/contour analysis and can trigger false alerts from sudden lighting changes, shadows, or camera movement. It is optional and intended solely for local academic demonstration.
+- **OpenCV Physical Security Monitoring:** Uses local motion and contour analysis rather than facial recognition, detects movement rather than identifying unauthorized individuals, and can produce false alerts from sudden lighting changes, shadows, or camera movement. Camera hardware is not required to run the network-security features.
