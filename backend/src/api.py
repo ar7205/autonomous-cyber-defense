@@ -25,6 +25,10 @@ from backend.src.dataset import (
     load_raw_dataset,
 )
 from backend.src.database import DEFAULT_DB_PATH, IncidentRepository
+from backend.src.physical_security import (
+    PhysicalSecurityMonitor,
+    create_physical_security_router,
+)
 from backend.src.replay import ReplayController
 from backend.src.simulation import SimulationController
 
@@ -287,6 +291,8 @@ def create_app(
 ) -> FastAPI:
     """Create and configure the FastAPI application with shared in-memory state."""
 
+    physical_monitor = PhysicalSecurityMonitor()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if not hasattr(app.state, "backend") or app.state.backend is None:
@@ -299,7 +305,8 @@ def create_app(
                 db_path=db_path,
             )
         yield
-        # Stop background replay worker cleanly during application shutdown
+        # Stop background replay worker and optional camera monitor cleanly on shutdown
+        physical_monitor.stop()
         if hasattr(app.state, "backend") and app.state.backend is not None:
             if hasattr(app.state.backend, "replay_controller"):
                 app.state.backend.replay_controller.stop(timeout=1.0)
@@ -314,6 +321,8 @@ def create_app(
         version="1.0.0",
         lifespan=lifespan,
     )
+
+    app.include_router(create_physical_security_router(physical_monitor))
 
     # Configure CORS for local React/Vite development
     app.add_middleware(
@@ -950,9 +959,11 @@ def create_app(
             )
         else:
             agent_names = ", ".join([a.replace('_', ' ').title() for a in flipped_agents])
+            direction = "decreased" if chal_votes < orig_votes else "increased"
             explanation = (
-                f"Simulated fault injected into {agent_names} [SIMULATED_FAULT]. Malicious votes changed from {orig_votes} to {chal_votes} (threshold: {threshold}). "
-                f"Consensus shifted from {orig_dec} to {chal_dec} because the required voting threshold was altered."
+                f"Simulated fault injected into {agent_names} [SIMULATED_FAULT]. "
+                f"The malicious vote count {direction} from {orig_votes} to {chal_votes} while the consensus threshold remained at {threshold}. "
+                f"As a result, the final decision changed from {orig_dec} to {chal_dec}."
             )
 
         return {

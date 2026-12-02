@@ -8,6 +8,7 @@ import {
   FlaskConical,
   Database,
   BarChart3,
+  Camera,
   RefreshCw,
   PanelLeftClose,
   PanelLeftOpen,
@@ -55,6 +56,12 @@ export const NAV_ITEMS = [
     label: 'Analytics',
     subtitle: 'Model evaluation & threat distribution',
     icon: BarChart3,
+  },
+  {
+    id: 'physical',
+    label: 'Physical Security',
+    subtitle: 'Optional local OpenCV restricted-zone monitoring',
+    icon: Camera,
   },
 ];
 

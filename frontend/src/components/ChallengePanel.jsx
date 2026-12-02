@@ -30,7 +30,9 @@ const SCENARIOS = [
 ];
 
 export default function ChallengePanel({ samples = [], activeSample = null }) {
-  const [selectedSampleId, setSelectedSampleId] = useState('');
+  const [selectedSampleId, setSelectedSampleId] = useState(
+    () => (activeSample?.sample_id ? String(activeSample.sample_id) : samples[0]?.sample_id ? String(samples[0].sample_id) : '')
+  );
   const [scenario, setScenario] = useState('one_fault');
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -38,12 +40,19 @@ export default function ChallengePanel({ samples = [], activeSample = null }) {
   const { showToast } = useToast();
 
   useEffect(() => {
-    if (activeSample?.sample_id) {
-      setSelectedSampleId(activeSample.sample_id);
-    } else if (samples.length > 0 && !selectedSampleId) {
-      setSelectedSampleId(samples[0].sample_id);
-    }
-  }, [activeSample, samples, selectedSampleId]);
+    setSelectedSampleId((prev) => {
+      if (prev && samples.some((s) => String(s.sample_id) === String(prev))) {
+        return prev;
+      }
+      if (
+        activeSample?.sample_id &&
+        samples.some((s) => String(s.sample_id) === String(activeSample.sample_id))
+      ) {
+        return String(activeSample.sample_id);
+      }
+      return samples.length > 0 ? String(samples[0].sample_id) : '';
+    });
+  }, [samples, activeSample?.sample_id]);
 
   const handleRunChallenge = async () => {
     if (!selectedSampleId) return;
@@ -70,6 +79,71 @@ export default function ChallengePanel({ samples = [], activeSample = null }) {
   };
 
   const agentOrder = ['agent_1', 'agent_2', 'agent_3'];
+
+  const formatDecisionLabel = (decision) => {
+    if (decision === 'MALICIOUS') return 'Malicious';
+    if (decision === 'NORMAL') return 'Normal';
+    if (decision === 'INSUFFICIENT_AGENTS') return 'Fail-Safe (Insufficient Agents)';
+    return decision || 'Unknown';
+  };
+
+  const buildExplanation = (res) => {
+    if (!res) return '';
+    const origCons = res.original_consensus || {};
+    const chalCons = res.challenge_consensus || {};
+    const origVotes = origCons.malicious_votes ?? 0;
+    const chalVotes = chalCons.malicious_votes ?? 0;
+    const threshold = origCons.required_threshold ?? 2;
+    const onlineCount = origCons.online_agents ?? 0;
+    const origDec = formatDecisionLabel(origCons.consensus_decision);
+    const chalDec = formatDecisionLabel(chalCons.consensus_decision);
+    const affected = res.affected_agents || [];
+
+    if (res.scenario === 'none') {
+      return `Baseline run (no faults injected). All ${onlineCount} online agents cast genuine ML predictions. The malicious vote count is ${origVotes} of 3 with the consensus threshold at ${threshold}, resulting in a ${origDec} decision.`;
+    }
+
+    if (onlineCount < threshold) {
+      return `Fewer than ${threshold} agents are online (${onlineCount} of 3). Consensus remains in ${chalDec} mode, and simulated fault injection does not override fail-safe protection.`;
+    }
+
+    if (affected.length === 0) {
+      return `Targeted agent(s) were offline, so no votes were flipped. The malicious vote count remained ${chalVotes} while the consensus threshold remained at ${threshold}, keeping the decision as ${chalDec}.`;
+    }
+
+    const nums = affected.map((id) => id.replace('agent_', ''));
+    const agentPhrase =
+      nums.length === 1
+        ? `Agent ${nums[0]}`
+        : `Agents ${nums.slice(0, -1).join(', ')} and ${nums[nums.length - 1]}`;
+    const faultSubject = nums.length === 1 ? 'A simulated fault was' : 'Simulated faults were';
+
+    const origPreds = res.original_predictions || {};
+    const chalPreds = res.challenge_predictions || {};
+    const transitions = affected.map((id) => {
+      const fromLbl = origPreds[id]?.prediction === 1 ? 'Threat (1)' : 'Normal (0)';
+      const toLbl = chalPreds[id]?.prediction === 1 ? 'Threat (1)' : 'Normal (0)';
+      return `${fromLbl} to ${toLbl}`;
+    });
+    const uniqueTransitions = [...new Set(transitions)];
+    const voteChangePhrase =
+      uniqueTransitions.length === 1
+        ? `changing ${nums.length === 1 ? 'its vote' : 'their votes'} from ${uniqueTransitions[0]}`
+        : `flipping ${nums.length === 1 ? 'its vote' : 'their binary votes'}`;
+
+    const voteDirection =
+      chalVotes < origVotes
+        ? `decreased from ${origVotes} to ${chalVotes}`
+        : chalVotes > origVotes
+        ? `increased from ${origVotes} to ${chalVotes}`
+        : `remained at ${chalVotes}`;
+
+    const outcomePhrase = res.consensus_changed
+      ? `As a result, the final decision changed from ${origDec} to ${chalDec}.`
+      : `As a result, the final decision remained ${chalDec}.`;
+
+    return `${faultSubject} injected into ${agentPhrase}, ${voteChangePhrase}. The malicious vote count ${voteDirection} while the consensus threshold remained at ${threshold}. ${outcomePhrase}`;
+  };
 
   return (
     <section
@@ -351,7 +425,7 @@ export default function ChallengePanel({ samples = [], activeSample = null }) {
               <span className="text-xs font-medium text-[#F3F4F6] block">
                 Decision Outcome Explanation
               </span>
-              <p className="text-[#A1A1AA] leading-relaxed">{result.explanation}</p>
+              <p className="text-[#A1A1AA] leading-relaxed">{buildExplanation(result)}</p>
             </div>
           </div>
         </div>

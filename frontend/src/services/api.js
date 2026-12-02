@@ -144,4 +144,37 @@ export const api = {
       }),
     });
   },
+
+  getPhysicalStatus() {
+    return request('/api/physical/status');
+  },
+
+  startPhysicalMonitoring() {
+    return request('/api/physical/start', {
+      method: 'POST',
+    });
+  },
+
+  stopPhysicalMonitoring() {
+    return request('/api/physical/stop', {
+      method: 'POST',
+    });
+  },
+
+  updatePhysicalZone(zoneConfig) {
+    return request('/api/physical/zone', {
+      method: 'PATCH',
+      body: JSON.stringify(zoneConfig),
+    });
+  },
+
+  clearPhysicalEvents() {
+    return request('/api/physical/events/clear', {
+      method: 'POST',
+    });
+  },
+
+  getPhysicalStreamUrl() {
+    return `${API_BASE_URL}/api/physical/stream`;
+  },
 };

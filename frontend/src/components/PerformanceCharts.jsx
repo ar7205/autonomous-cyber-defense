@@ -518,7 +518,7 @@ export default function PerformanceCharts({
               Empirical Finding: Consensus Provides Single-Agent Fault Tolerance Rather Than Accuracy Gain
             </p>
             <p className="text-xs text-[#A1A1AA] leading-relaxed">
-              On the official NSL-KDD `KDDTest+` benchmark, 2-of-3 majority voting achieves 76.29% accuracy and 96.71% precision—closely matching the standalone classifiers without outperforming the highest-scoring individual model (Model C: 76.62%). Its primary operational value is preventing single-agent misclassifications or offline faults from unilaterally triggering or blocking mitigation.
+              On the NSL-KDD KDDTest+ benchmark, 2-of-3 majority voting achieves 76.34% accuracy (74.42% F1-score) and 96.73% precision. Model B achieves the highest individual accuracy at 77.06% (75.39% F1-score). Majority voting does not outperform the strongest individual classifier on this benchmark, but it prevents a single agent from independently determining the final mitigation decision.
             </p>
           </div>
         </div>

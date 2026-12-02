@@ -22,6 +22,7 @@ import ChallengePanel from './components/ChallengePanel.jsx';
 import IncidentHistoryPanel from './components/IncidentHistoryPanel.jsx';
 import ActivityLog from './components/ActivityLog.jsx';
 import PerformanceCharts from './components/PerformanceCharts.jsx';
+import PhysicalSecurityPanel from './components/PhysicalSecurityPanel.jsx';
 import HelpTooltip from './components/HelpTooltip.jsx';
 
 const INCIDENTS_PAGE_SIZE = 10;
@@ -1119,6 +1120,13 @@ export default function App() {
                     sessionEvents={sessionEvents}
                     theme={theme}
                   />
+                </div>
+              )}
+
+              {/* VIEW 8: OPTIONAL PHYSICAL SECURITY MONITORING */}
+              {activeSection === 'physical' && (
+                <div className="space-y-6">
+                  <PhysicalSecurityPanel />
                 </div>
               )}
             </>
